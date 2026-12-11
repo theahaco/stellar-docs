@@ -34,7 +34,7 @@ Projects tend to use different parameter sets and context strings, so signatures
 | [Post-quantum Stellar tour](#post-quantum-stellar-tour) | ML-DSA-65 | `stellar-pq-account:v1` |
 | [ML-DSA smart account demo](#ml-dsa-smart-account-demo) | ML-DSA-65 | `nido-mldsa-v1` |
 | [Manatee Wallet](#manatee-wallet) | ML-DSA-44, ML-DSA-65, and ML-DSA-87 | `manatee-wallet/v1` (raw ML-DSA signers) |
-| [Nido and Perch](#nido-and-perch) | ML-DSA-65 | `nido-mldsa-v1` |
+| [Nido](#nido) | ML-DSA-65 | `nido-mldsa-v1` |
 | [Crossmint smart account](#crossmint-smart-account) (upcoming v3) | ML-DSA-65 and ML-DSA-87 | Empty |
 
 ## Examples and demos
@@ -63,7 +63,7 @@ The [ML-DSA smart account demo](https://github.com/brunomlr/mldsa-smart-account-
 
 Manatee is in beta. Its contracts are deployed on Mainnet and testnet, but they haven't been audited by an outside firm yet. Its [`spec/formats.md`](https://github.com/lightsail-network/manatee-wallet/blob/main/spec/formats.md) documents its key and signature formats, and its [verifier contract](https://github.com/lightsail-network/manatee-wallet/tree/main/contracts/mldsa-verifier) works with OpenZeppelin smart accounts (see [Pick a verifier](/docs/build/quantum-readiness/upgrade-existing-accounts#pick-a-verifier)). Its `manatee-wallet/v1` context string applies to its raw ML-DSA signers; its native ML-DSA passkeys sign WebAuthn data instead, through a separate verifier.
 
-### Nido and Perch
+### Nido
 
 [Nido](https://nido.fyi) ([source](https://github.com/nidohq/nido)) is a passkey smart account wallet built on [Perch](https://github.com/stellar-registry/perch), a policy-driven smart account framework. New Nido accounts get a hybrid signer by default: every rule requires both the passkey's P-256 signature and an ML-DSA-65 signature, so a forged signature from either key alone can't move funds.
 
