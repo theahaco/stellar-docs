@@ -1,30 +1,22 @@
 ---
-sidebar_position: 20
-title: "Deploy and Debug Smart Contracts on Testnet & Interact with Other Contracts"
-sidebar_label: 2. Deploy to Testnet
+title: 2. Deploy to Testnet
+"og:title": "Deploy and Debug Smart Contracts on Testnet & Interact with Other Contracts"
 description: "Deploy Stellar smart contracts to Testnet using the CLI, interact with other contracts, test functionality, debug issues, and prepare for Mainnet deployment."
 ---
 
-# 2. Deploy to Testnet
-
-import Tabs from "@theme/Tabs";
-import TabItem from "@theme/TabItem";
-import { getPlatform } from "@site/src/helpers/getPlatform";
-
-To recap what we've done so far, in [Setup](setup.mdx):
+To recap what we've done so far, in [Setup](/docs/build/smart-contracts/getting-started/setup):
 
 - we set up our local environment to write Rust smart contracts
 - installed the stellar-cli
-- configured the stellar-cli to communicate with the Stellar Testnet via RPC
-- and configured an identity to sign transactions
+- created a `hello-world` project, then tested and built the `HelloWorld` contract
 
-In [Hello World](./hello-world.mdx) we created a `hello-world` project, and learned how to test and build the `HelloWorld` contract. Now we are ready to deploy that contract to Testnet, and interact with it.
+In this guide, we’ll generate a Testnet-funded identity, deploy the contract to Testnet, and interact with it using the Stellar CLI.
 
 ## Configure a Source Account
 
 When you deploy a smart contract to a network, you need to specify a source account's keypair that will be used to sign the transactions.
 
-Let's generate a keypair called `alice`. You can use any name you want, but it might be nice to have some named keys that you can use for testing, such as [`alice`, `bob`, and `carol`](https://en.wikipedia.org/wiki/Alice_and_Bob). Notice that the keypair's account will be funded using [Friendbot](../../../networks/README.mdx#friendbot).
+Let's generate a keypair called `alice`. You can use any name you want, but it might be nice to have some named keys that you can use for testing, such as [`alice`, `bob`, and `carol`](https://en.wikipedia.org/wiki/Alice_and_Bob). Notice that the keypair's account will be funded using [Friendbot](/docs/networks#friendbot).
 
 ```sh
 stellar keys generate alice --network testnet --fund
@@ -46,9 +38,9 @@ stellar keys ls -l
 
 To deploy your HelloWorld contract, run the following command:
 
-<Tabs groupId="platform" defaultValue={getPlatform()}>
+<Tabs>
 
-<TabItem value="unix" label="macOS/Linux">
+<Tab title="macOS/Linux">
 
 ```sh
 stellar contract deploy \
@@ -58,9 +50,9 @@ stellar contract deploy \
   --alias hello_world
 ```
 
-</TabItem>
+</Tab>
 
-<TabItem value="windows" label="Windows (PowerShell)">
+<Tab title="Windows (PowerShell)">
 
 ```powershell
 stellar contract deploy `
@@ -70,31 +62,30 @@ stellar contract deploy `
   --alias hello_world
 ```
 
-</TabItem>
+</Tab>
 
 </Tabs>
 
 This returns the contract's id, starting with a `C`. In this example, we're going to use `CACDYF3CYMJEJTIVFESQYZTN67GO2R5D5IUABTCUG3HXQSRXCSOROBAN`, so replace it with your actual contract id.
 
-:::tip
+<Tip>
 
 We used the `--alias` flag in this deploy command which will create a `~/.config/stellar/contract-ids/hello_world.json` file that maps the alias `hello_world` to the contract id and network. This allows us to refer to this contract as its alias instead the contract id.
 
-:::
+</Tip>
 
 ## Interact
 
-Using the code we wrote in [Write a Contract](./hello-world.mdx#contract-source-code) and the resulting `.wasm` file we built in [Build](hello-world.mdx#build-the-contract), run the following command to invoke the `hello` function.
+Using the code we wrote in [Write a Contract](./hello-world#contract-source-code) and the resulting `.wasm` file we built in [Build](/docs/build/smart-contracts/getting-started/hello-world#build-the-contract), run the following command to invoke the `hello` function.
 
-:::info
+<Info>
 
-In the background, the CLI is making RPC calls. For information on that checkout out the [RPC](../../../data/apis/rpc/admin-guide/README.mdx) reference page.
+In the background, the CLI is making RPC calls. For information on that checkout out the [RPC](/docs/data/apis/rpc/admin-guide) reference page.
 
-:::
+</Info>
+<Tabs>
 
-<Tabs groupId="platform" defaultValue={getPlatform()}>
-
-<TabItem value="unix" label="macOS/Linux">
+<Tab title="macOS/Linux">
 
 ```sh
 stellar contract invoke \
@@ -106,9 +97,9 @@ stellar contract invoke \
   --to RPC
 ```
 
-</TabItem>
+</Tab>
 
-<TabItem value="windows" label="Windows (PowerShell)">
+<Tab title="Windows (PowerShell)">
 
 ```powershell
 stellar contract invoke `
@@ -120,7 +111,7 @@ stellar contract invoke `
   --to RPC
 ```
 
-</TabItem>
+</Tab>
 
 </Tabs>
 
@@ -130,7 +121,24 @@ The following output should appear.
 ["Hello", "RPC"]
 ```
 
-:::info
+<Note>
+
+You may also see a message like:
+
+```
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+```
+
+This is expected! The `hello` function is **read-only**—it doesn't modify any on-chain state. When the CLI detects a read-only function, it automatically runs it as a **local simulation** instead of submitting a transaction to the network. This means:
+
+- **No fees**: The simulation is free—no transaction is submitted to the ledger.
+- **Instant result**: The output you see (`["Hello", "RPC"]`) is already the correct result.
+- **Ignore `--send=yes`**: For read-only functions, the simulation already gave you what you need.
+
+The `--send=yes` flag is only needed for **state-changing functions**—those that write to contract storage. For those, the CLI first simulates the transaction (to estimate fees and check for errors), then you use `--send=yes` to actually submit and persist changes on-chain.
+
+</Note>
+<Info>
 
 The `--` double-dash is required!
 
@@ -146,7 +154,7 @@ and
 stellar contract invoke ... -- hello --help
 ```
 
-:::
+</Info>
 
 ## Summary
 
