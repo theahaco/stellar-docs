@@ -9,6 +9,8 @@ keywords:
     smart wallets,
     smart accounts,
     Manatee,
+    Nido,
+    Perch,
     Crossmint,
     OpenZeppelin,
   ]
@@ -32,6 +34,7 @@ Projects tend to use different parameter sets and context strings, so signatures
 | [Post-quantum Stellar tour](#post-quantum-stellar-tour) | ML-DSA-65 | `stellar-pq-account:v1` |
 | [ML-DSA smart account demo](#ml-dsa-smart-account-demo) | ML-DSA-65 | `nido-mldsa-v1` |
 | [Manatee Wallet](#manatee-wallet) | ML-DSA-44, ML-DSA-65, and ML-DSA-87 | `manatee-wallet/v1` (raw ML-DSA signers) |
+| [Nido](#nido) | ML-DSA-65 | `nido-mldsa-v1` |
 | [Crossmint smart account](#crossmint-smart-account) (upcoming v3) | ML-DSA-65 and ML-DSA-87 | Empty |
 
 ## Examples and demos
@@ -59,6 +62,19 @@ The [ML-DSA smart account demo](https://github.com/brunomlr/mldsa-smart-account-
 - **An ML-DSA-87 recovery code**, as 24 words that work with an open-source recovery tool, even without the website.
 
 Manatee is in beta. Its contracts are deployed on Mainnet and testnet, but they haven't been audited by an outside firm yet. Its [`spec/formats.md`](https://github.com/lightsail-network/manatee-wallet/blob/main/spec/formats.md) documents its key and signature formats, and its [verifier contract](https://github.com/lightsail-network/manatee-wallet/tree/main/contracts/mldsa-verifier) works with OpenZeppelin smart accounts (see [Pick a verifier](/docs/build/quantum-readiness/upgrade-existing-accounts#pick-a-verifier)). Its `manatee-wallet/v1` context string applies to its raw ML-DSA signers; its native ML-DSA passkeys sign WebAuthn data instead, through a separate verifier.
+
+### Nido
+
+[Nido](https://nido.fyi) ([source](https://github.com/nidohq/nido)) is a passkey smart account wallet built on [Perch](https://github.com/stellar-registry/perch), a policy-driven smart account framework. New Nido accounts get a hybrid signer by default: every rule requires both the passkey's P-256 signature and an ML-DSA-65 signature, so a forged signature from either key alone can't move funds.
+
+- **The ML-DSA key is derived from the passkey**, from its WebAuthn PRF output, each time it signs. Nothing is stored and there's no seed phrase, and a synced passkey brings the same key to the owner's other devices.
+- **One passkey prompt** produces both signatures.
+- **Recovery** through trusted friends replaces both keys: the recovering device makes a new passkey and derives a new ML-DSA key from it.
+- **Where the passkey doesn't support PRF**, the account falls back to the passkey alone.
+
+Verification runs through Perch's `perch-mldsa-verifier` contract, using the protocol 30 host function. The account holds only the ML-DSA public key's SHA-256 commitment, and each signature carries the public key in an XDR `MlDsaSigData`, under the `nido-mldsa-v1` context string ([source](https://github.com/stellar-registry/perch/tree/main/crates/perch-mldsa-verifier)). The verifier is published in Perch's managed `perch/verifiers` registry, so any Perch account document can name it by `verifier-name` (`perch-mldsa-verifier@0.2.0`) as an `External` signer, alone or alongside other signers in a rule.
+
+Nido's hybrid accounts are live on [testnet](https://test.nido.fyi), with Mainnet planned next. Nido and Perch haven't completed an external audit yet.
 
 ## Smart account frameworks
 
